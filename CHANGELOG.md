@@ -1,3 +1,27 @@
+## Unreleased
+
+### Changed
+
+* Upgraded libraries: Node.js 22.12 or newer is now required
+* Replaced TSLint and the old ESLint configuration with an ESLint flat configuration
+
+### Bugfixes
+
+* Broken symlinks no longer stop the analysis with an error
+* Symlinks that loop back to a parent folder are read once
+* Folders named `node_modules`, `dist` and `.git` are skipped without being read
+* Only files ending in `.feature` are analysed
+* `Example:` is read as a scenario, as in Gherkin
+* Identical gherkins are always marked as equal (red)
+* Files, IDs and links are in the same order on every run
+
+### Documentation
+
+* README: requirements, options, report IDs, how similarities are found, limitations and development
+* EXAMPLE: all options together and how to read the report
+* GLOSSARY: Scenario Outline, Examples, Equal and Similar
+
+
 ## 2.4.0 (August 1, 2024)
 
 ### Added

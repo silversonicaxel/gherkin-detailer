@@ -35,6 +35,7 @@ describe('#Configurer', () => {
     let storeOptionsAsPropertiesStub: SinonSpy<any, any>
     let versionStub: SinonSpy<any, any>
     let allowUnknownOptionStub: SinonSpy<any, any>
+    let allowExcessArgumentsStub: SinonSpy<any, any>
     let optionStub: SinonSpy<any, any>
     let addOptionStub: SinonSpy<any, any>
     let parseStub: SinonSpy<any, any>
@@ -45,6 +46,8 @@ describe('#Configurer', () => {
       versionStub = sandboxSet.stub(configurer['program'], 'version').returns(configurer['program'])
       allowUnknownOptionStub =
         sandboxSet.stub(configurer['program'], 'allowUnknownOption').returns(configurer['program'])
+      allowExcessArgumentsStub =
+        sandboxSet.stub(configurer['program'], 'allowExcessArguments').returns(configurer['program'])
       optionStub = sandboxSet.stub(configurer['program'], 'option').returns(configurer['program'])
       addOptionStub = sandboxSet.stub(configurer['program'], 'addOption').returns(configurer['program'])
       parseStub = sandboxSet.stub(configurer['program'], 'parse').returns(configurer['program'])
@@ -56,12 +59,14 @@ describe('#Configurer', () => {
       expect(configurer['program']).to.respondTo('storeOptionsAsProperties')
       expect(configurer['program']).to.respondTo('version')
       expect(configurer['program']).to.respondTo('allowUnknownOption')
+      expect(configurer['program']).to.respondTo('allowExcessArguments')
       expect(configurer['program']).to.respondTo('option')
       expect(configurer['program']).to.respondTo('addOption')
       expect(configurer['program']).to.respondTo('parse')
       assert.calledOnce(storeOptionsAsPropertiesStub)
       assert.calledOnce(versionStub)
       assert.calledOnce(allowUnknownOptionStub)
+      assert.calledOnce(allowExcessArgumentsStub)
       assert.callCount(optionStub, 2)
       assert.calledOnce(addOptionStub)
       assert.calledOnce(parseStub)

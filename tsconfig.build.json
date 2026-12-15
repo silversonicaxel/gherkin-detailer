@@ -3,8 +3,10 @@
     "target": "es2021",
     "module": "es2022",
     "lib": ["es2021"],
-    "moduleResolution": "node",
+    "types": ["node"],
+    "moduleResolution": "bundler",
     "esModuleInterop": true,
+    "rootDir": "src",
     "outDir": "dist",
     "noImplicitAny": true,
     "strict": true,
@@ -16,7 +18,8 @@
     "alwaysStrict": true,
     "sourceMap": true,
     "resolveJsonModule": true,
-    "incremental": true
+    "incremental": true,
+    "tsBuildInfoFile": "dist/tsconfig.build.tsbuildinfo"
   },
   "exclude": [
     "node_modules",

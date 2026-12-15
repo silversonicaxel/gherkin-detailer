@@ -1,8 +1,12 @@
-## Unreleased
+## 3.0.0 (December 15, 2026)
+
+### Breaking changes
+
+* Node.js 22.12 or newer is now required
 
 ### Changed
 
-* Upgraded libraries: Node.js 22.12 or newer is now required
+* Upgraded libraries
 * Replaced TSLint and the old ESLint configuration with an ESLint flat configuration
 
 ### Bugfixes

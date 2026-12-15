@@ -81,7 +81,7 @@ export class Reporter {
           const rowsFile = this.reader.getRowsFeatureFile(contentFile)
           const gherkinsFile = this.analyzer.getGherkins(rowsFile, indexFile)
           const dataFile = { ...gherkinsFile, file: readFile.replace(process.cwd(), '.') }
-          rowsFiles.push(dataFile)
+          rowsFiles[indexFile] = dataFile
         })
     )
 

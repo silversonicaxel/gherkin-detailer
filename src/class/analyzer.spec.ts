@@ -96,6 +96,31 @@ describe('#Analyzer', () => {
       assert.calledWith(getValidExampleTitleStub)
       assert.calledWith(getValidExampleDataStub)
     })
+
+    it('should read Example: as a scenario and Examples: as the title of a table', () => {
+      const gherkinWithExample = [
+        'Feature: Example Feature',
+        'Example: Scenario written with the Example keyword',
+        'Given an initial state is set',
+        'Scenario Outline: Scenario Outline Feature with <a>',
+        'Given a state with <a>',
+        'Examples:',
+        '| a |',
+        '| 1 |'
+      ]
+
+      const gherkins = analyzer.getGherkins(gherkinWithExample, indexReadFile)
+
+      expect(gherkins.scenarios).to.be.deep.equal([
+        { id: `sc-${indexReadFile}-0`, text: 'Scenario written with the Example keyword' },
+        { id: `sc-${indexReadFile}-1`, text: 'Scenario Outline Feature with <a>' }
+      ])
+      expect(gherkins.files).to.deep.include({
+        id: `sc-${indexReadFile}-0`, text: 'Example: Scenario written with the Example keyword'
+      })
+      expect(gherkins.files).to.deep.include({ id: '', text: 'Examples:' })
+      expect(gherkins.files).to.deep.include({ id: '', text: '| 1 |' })
+    })
   })
 
   describe('#getSimilarities', () => {
@@ -140,6 +165,34 @@ describe('#Analyzer', () => {
       const similarities = analyzer['getSimilarities'](gherkinsTexts, gherkinsObjects)
 
       expect(similarities).not.to.be.deep.equal({ })
+    })
+
+    it('should mark identical entities as equal even if their score has a rounding error', () => {
+      // FuzzySet scores this text against itself as 1.0000000000000002
+      const gherkinsTexts = ['Then an outcome happens', 'Then an outcome happens', 'Then a different outcome happens']
+      const gherkinsObjects = [
+        { id: 'ou-0-0', text: 'Then an outcome happens' },
+        { id: 'ou-1-0', text: 'Then an outcome happens' },
+        { id: 'ou-2-0', text: 'Then a different outcome happens' }
+      ]
+
+      const similarities = analyzer['getSimilarities'](gherkinsTexts, gherkinsObjects)
+
+      expect(similarities['ou-0-0'].class).to.equal('equal')
+      expect(similarities['ou-1-0'].class).to.equal('equal')
+    })
+
+    it('should mark entities that are not identical as similar', () => {
+      const gherkinsTexts = ['Then an outcome happens', 'Then the outcome happens']
+      const gherkinsObjects = [
+        { id: 'ou-0-0', text: 'Then an outcome happens' },
+        { id: 'ou-1-0', text: 'Then the outcome happens' }
+      ]
+
+      const similarities = analyzer['getSimilarities'](gherkinsTexts, gherkinsObjects)
+
+      expect(similarities['ou-0-0'].class).to.equal('similar')
+      expect(similarities['ou-1-0'].class).to.equal('similar')
     })
   })
 
@@ -266,6 +319,18 @@ describe('#Analyzer', () => {
 
       expect(expectedScenario).to.be.not.equal('')
       expect(expectedScenario).to.be.deep.equal(scenarioText)
+    })
+
+    it('should return a valid scenario written with the Example keyword', () => {
+      const scenarioText = 'A logged user requests a new credit card'
+
+      expect(analyzer['getValidScenario'](`Example: ${scenarioText}`)).to.be.deep.equal(scenarioText)
+      expect(analyzer['getValidScenario'](`example : ${scenarioText}`)).to.be.deep.equal(scenarioText)
+    })
+
+    it('should not return the title of an examples table as a scenario', () => {
+      expect(analyzer['getValidScenario']('Examples:')).to.be.deep.equal(null)
+      expect(analyzer['getValidScenario']('Examples')).to.be.deep.equal(null)
     })
 
     it('should not return an in valid scenario', () => {

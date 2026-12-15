@@ -16,7 +16,8 @@ export type AnalyzerRow = {
 export class Analyzer {
   private featureRegExp = new RegExp('^(feature)+[:]?', 'i')
   private scenarioOutlineRegExp = new RegExp('^(scenario+[ ]+outline)+[:]?', 'i')
-  private scenarioRegExp = new RegExp('^(scenario)+[:]?', 'i')
+  // `Example:` is a synonym of `Scenario:`, while `Examples:` is the title of an examples table
+  private scenarioRegExp = new RegExp('^((scenario)+[:]?|example[ ]*:)', 'i')
   private stateRegExp = new RegExp('^(given)+[:]?', 'i')
   private actionRegExp = new RegExp('^(when)+[:]?', 'i')
   private outcomeRegExp = new RegExp('^(then)+[:]?', 'i')
@@ -88,12 +89,17 @@ export class Analyzer {
       if (fuzzySetReport && fuzzySetReport.length) {
         const gherkinId = gherkinsObjects[index].id
         similarities[gherkinId] = { }
-        similarities[gherkinId].class = (fuzzySetReport[0][0] === 1) ? 'equal' : 'similar'
+        similarities[gherkinId].class = this.isEqualScore(fuzzySetReport[0][0]) ? 'equal' : 'similar'
         similarities[gherkinId].similarities = this.getListSimilarities(fuzzySetReport, gherkinsObjects, gherkinId)
       }
     }
 
     return similarities
+  }
+
+  // FuzzySet can score identical texts as 1.0000000000000002 because of floating point rounding
+  private isEqualScore(score: number): boolean {
+    return Math.abs(score - 1) < 1e-9
   }
 
   private getListSimilarities(report: any[], gherkins: any, gherkinId: string): AnalyzerSimilarity[] {

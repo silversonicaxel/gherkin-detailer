@@ -21,6 +21,7 @@ export class Configurer {
       .storeOptionsAsProperties(true)
       .version(version, '-v, --version')
       .allowUnknownOption()
+      .allowExcessArguments()
       .option('-a, --analysis <analysis>', 'Select folder to analyse')
       .option('-o, --output <output>', 'Select folder to output')
       .addOption(new Option('-t, --theme <theme>', 'Select report theme').choices(['white', 'black']).default('white'))
